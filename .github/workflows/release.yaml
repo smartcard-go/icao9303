@@ -1,0 +1,22 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yaml
+
+  # The organization's release of a Go module: see smartcard-go/.github.
+  release:
+    needs: ci
+    permissions:
+      contents: write     # the release and its assets
+      id-token: write     # to sign the provenance
+      attestations: write # to store it
+    uses: smartcard-go/.github/.github/workflows/go-release.yaml@11da5f374c62adcd524d820fca139f5ba912fc27061d12feba6464a1990c34a1 # v1.2.0

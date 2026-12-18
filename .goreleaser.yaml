@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: icao9303
+
+before:
+  hooks:
+    - sh -c 'mkdir -p .completions && go run ./cmd/icao9303 completion bash > .completions/icao9303.bash && go run ./cmd/icao9303 completion zsh > .completions/_icao9303 && go run ./cmd/icao9303 completion fish > .completions/icao9303.fish'
+
+builds:
+  - id: icao9303
+    main: ./cmd/icao9303
+    binary: icao9303
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Tag }} -X main.commit={{ .ShortCommit }}
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - arm64
+      - amd64
+
+archives:
+  - formats: [tar.gz]
+    files:
+      - LICENSE
+      - README.md
+      - src: .completions/*
+        dst: completions
+        strip_parent: true
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+nfpms:
+  - &package
+    id: deb
+    ids: [icao9303]
+    package_name: icao9303
+    file_name_template: "{{ .PackageName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    maintainer: Christopher Lillthors <2980023+christopherL91@users.noreply.github.com>
+    vendor: smartcard-go
+    homepage: https://github.com/smartcard-go/icao9303
+    description: |-
+      Read and verify ICAO Doc 9303 ePassports and EU national ID cards.
+
+      icao9303 reads eMRTD chips over NFC (PC/SC) using PACE (CAN/MRZ) or BAC,
+      extracts DG1/DG2/DG11/DG12 (including JPEG and JPEG 2000 portraits),
+      and performs offline Passive Authentication against CSCA certificates.
+    license: MIT
+    section: utils
+    formats: [deb]
+    dependencies: [libpcsclite1]
+    recommends: [pcscd]
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/icao9303/LICENSE
+        type: license
+      - src: .completions/icao9303.bash
+        dst: /usr/share/bash-completion/completions/icao9303
+      - src: .completions/_icao9303
+        dst: /usr/share/zsh/vendor-completions/_icao9303
+      - src: .completions/icao9303.fish
+        dst: /usr/share/fish/vendor_completions.d/icao9303.fish
+  - <<: *package
+    id: rpm
+    formats: [rpm]
+    dependencies: [pcsc-lite-libs]
+    recommends: [pcsc-lite]
+
+changelog:
+  use: github-native
+
+release:
+  github:
+    owner: smartcard-go
+    name: icao9303
+  footer: >-
+
+    ---
+
+    Released by [GoReleaser](https://github.com/goreleaser/goreleaser).

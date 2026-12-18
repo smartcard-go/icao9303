@@ -1,0 +1,8 @@
+/icao9303
+/cmd/icao9303/icao9303
+dist/
+.completions/
+*.test
+*.out
+coverage.*
+.DS_Store
