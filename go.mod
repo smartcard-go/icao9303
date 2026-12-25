@@ -3,7 +3,7 @@ module github.com/smartcard-go/icao9303
 go 1.27.5
 
 require (
-	github.com/smartcard-go/clikit v0.1.1
+	github.com/smartcard-go/clikit v0.1.2
 	github.com/smartcard-go/cms v0.1.0
 	github.com/smartcard-go/iso7816 v0.1.0
 	github.com/smartcard-go/jpeg2000 v0.1.0
